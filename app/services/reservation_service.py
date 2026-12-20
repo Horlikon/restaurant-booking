@@ -37,8 +37,9 @@ class ReservationService:
     def find_free_tables(self, start: datetime, duration_min: int, party_size: int):
         """Свободные столы подходящей вместимости, от меньшего к большему."""
         v.check_party_size(party_size)
-        return [t for t in self.tables.all(only_active=True)
+        free = [t for t in self.tables.all(only_active=True)
                 if t.capacity >= party_size and self.is_table_free(t.id, start, duration_min)]
+        return sorted(free, key=lambda t: (t.capacity, t.number))
 
     # ---------- создание ----------
     def _next_code(self, start: datetime) -> str:
