@@ -80,3 +80,9 @@ class ReservationTests(BaseCase):
     def test_fractional_duration_rejected(self):            # регрессия BUG-03
         with self.assertRaises(ValidationError):
             self.rs.create(self.guest.id, self.t4.id, at(19), 2, 90.5)
+
+    def test_autoselect_prefers_smaller_table_with_bigger_number(self):   # регрессия BUG-04
+        t4b = self.ts.add_table(9, 4, 1)                    # стол № 9 на 4 места
+        self.rs.create(self.guest.id, self.t4.id, at(19), 4)  # стол № 2 (4 места) занят
+        r = self.rs.create(self.guest.id, None, at(19), 4)
+        self.assertEqual(r.table_id, t4b.id)                # выбран № 9 (4 места), а не № 3 (6 мест)
