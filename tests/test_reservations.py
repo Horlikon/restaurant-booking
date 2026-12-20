@@ -72,3 +72,11 @@ class ReservationTests(BaseCase):
         r = self.rs.create(self.guest.id, self.t4.id, at(13), 2)
         self.rs.reschedule(r.id, at(18))
         self.assertEqual(self.rs.get(r.id).start_at, at(18))
+
+    def test_bool_party_size_rejected(self):                # регрессия BUG-02
+        with self.assertRaises(ValidationError):
+            self.rs.create(self.guest.id, self.t4.id, at(19), True)
+
+    def test_fractional_duration_rejected(self):            # регрессия BUG-03
+        with self.assertRaises(ValidationError):
+            self.rs.create(self.guest.id, self.t4.id, at(19), 2, 90.5)
