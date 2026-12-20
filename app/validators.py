@@ -12,6 +12,8 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[a-zA-Zа-яА-Я]{2,}$")
 def normalize_phone(phone: str) -> str:
     """Приводит номер к виду +7XXXXXXXXXX (допускаются пробелы, скобки, дефисы, 8 в начале)."""
     digits = re.sub(r"\D", "", phone or "")
+    if len(digits) == 10 and digits[0] == "9":        # номер без кода страны: 9XXXXXXXXX
+        digits = "7" + digits
     if len(digits) == 11 and digits[0] in "78":
         digits = "7" + digits[1:]
     phone_n = "+" + digits
@@ -38,13 +40,16 @@ def check_email(email):
 
 
 def check_party_size(n: int) -> int:
-    if not isinstance(n, int) or n <= 0:
+    # bool является подклассом int, поэтому True/False отсекаются явно
+    if isinstance(n, bool) or not isinstance(n, int) or n <= 0:
         raise ValidationError("party_size", "количество гостей должно быть положительным целым числом")
     return n
 
 
 def check_slot(start: datetime, duration_min: int, now: datetime) -> None:
     """Проверяет, что бронь лежит в рабочих часах, не в прошлом и не слишком далеко."""
+    if isinstance(duration_min, bool) or not isinstance(duration_min, int):
+        raise ValidationError("duration", "длительность задаётся целым числом минут")
     if not (config.MIN_DURATION_MIN <= duration_min <= config.MAX_DURATION_MIN):
         raise ValidationError("duration", f"длительность от {config.MIN_DURATION_MIN} до "
                                           f"{config.MAX_DURATION_MIN} минут")

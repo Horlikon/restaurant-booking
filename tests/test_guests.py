@@ -35,3 +35,7 @@ class GuestTests(BaseCase):
     def test_update_unknown_guest(self):
         with self.assertRaises(NotFoundError):
             self.gs.update(999, full_name="Х")
+
+    def test_phone_without_country_code(self):              # регрессия BUG-01
+        g = self.gs.register("Гость Третий", "900 765-43-21")
+        self.assertEqual(g.phone, "+79007654321")
